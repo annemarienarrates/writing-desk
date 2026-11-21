@@ -58,7 +58,7 @@
       return `<div class="kf"><div class="kl"><b>${esc(label)}</b>${hint ? `<span class="small muted">${esc(hint)}</span>` : ""}<span class="cnt" data-cnt="${k}"></span>${copy}</div>${kind === "text" ? `<textarea data-k="${k}" rows="${k === "blurb" ? 9 : 4}">${esc(v || "")}</textarea>` : `<input data-k="${k}" value="${esc(v || "")}">`}</div>`;
     };
     const arcs = book.arcs = book.arcs || [];
-    fv.innerHTML = `<div class="fv-head"><h2>Publishing kit</h2><span class="muted small">Everything the store forms ask for, kept with the book</span></div>
+    fv.innerHTML = `<div class="fv-head"><h2>Publishing kit</h2><span class="muted small">Everything the store forms ask for, kept with the book</span></div>${rulesNote()}
       <div class="card"><b>Let Claude write it.</b> <span class="small">Copy the prompt into the series' Claude Project, then paste the whole reply below: each heading fills its field. Anything already typed here is only replaced by the headings Claude sent.</span>
         <div class="row"><button class="btn small" id="kprompt">Copy the kit prompt</button><button class="btn small" id="kpaste">Paste Claude's kit…</button><span class="spacer"></span><button class="btn small quiet" id="ksave">Save the kit as Markdown</button></div></div>
       ${Kit.GROUPS.map(([g, fs]) => `<details class="csec" open><summary><b>${esc(g)}</b></summary>${fs.map(field).join("")}</details>`).join("")}
@@ -85,6 +85,7 @@
     });
     $$("[data-copy]", fv).forEach(b => b.onclick = () => { const k = b.dataset.copy, v = b.dataset.ci != null ? ((K[k] || [])[+b.dataset.ci] || "") : Array.isArray(K[k]) ? K[k].filter(Boolean).join("\n") : (K[k] || ""); navigator.clipboard.writeText(v).then(() => toast("Copied."), () => toast("Couldn't copy.")); });
     $("#kprompt").onclick = () => copyText(Kit.prompt(book));
+    wireRules(fv, renderKit);
     $("#kpaste").onclick = guard(async () => {
       const md = await modal(`<h2>Paste Claude's kit</h2><textarea id="kmd" class="packtext" placeholder="Paste the whole reply here" autofocus></textarea><div class="row end"><button class="btn quiet" data-close>Cancel</button><button class="btn primary" id="kgo">Fill in the kit</button></div>`, { wide: true, mount: (d, close) => { $("#kgo", d).onclick = () => close($("#kmd", d).value); } });
       if (!md) return;

@@ -33,16 +33,16 @@
     "<em>Settings ▸ Writers</em>: add yourself, your pen names, a monthly goal and your pace.",
     "<em>New book</em>: type the title and pick writer, pen name and genre. Or choose your Word file to import it, with your bible and codex files beside it.",
     "Click the cover on the shelf. Pick a scene on the left and write. It saves itself a second after you stop.",
-    "Click the bright <em>Forge stage</em> along the top. Tick the checklist, copy the prompt into the series' Claude Project, mark the stage done.",
-    "Before a big change: <em>🔒 Seal</em> the chapter or book, and <em>Settings ▸ Back up library…</em>"
+    "Click the <em>Forge stage</em> with the ● on the right of the tabs. Tick the checklist, copy the prompt into the series' Claude Project, mark the stage done.",
+    "Before a big change: <em>🔒 Seals ▸ Seal a new version</em> for the chapter or book, and <em>Settings ▸ Back up library…</em>"
   ];
-  const tools = [["✎ Manuscript", "Write. Chapters and scenes on the left."], ["✓ Check", "Style report: AI tells, repeats, pacing, tags."], ["👥 Cast", "Who's in which scene, continuity flags."], ["🕰 Timeline", "The day each scene happens."], ["📖 Build", "EPUB (Steel or Filigree) and Word for D2D."], ["🏷 Kit", "Store details with limits and Copy buttons."], ["🎙 Voices", "Narration scripts, or send to the Lamp Room."]];
-  const nets = [["Autosave", "A second after you stop typing. ⌘S if you like."], ["History", "Earlier versions of every scene."], ["Seal", "A frozen copy nothing can change."], ["Trash", "Deleted scenes wait in the book's Trash."], ["Backup", "One zip of the whole library."]];
-  const keys = [["⌘S", "Save now"], ["⌘B · ⌘I", "Bold · italic"], ["⌘Z", "Undo"], ["* * *", "Scene break (own line)"], ["[xx]", "Love scene to write"], ["Esc", "Close a window"]];
+  const tools = [["✎ Manuscript", "Write. Chapters and scenes on the left; the dot is the scene's status."], ["✓ Check", "Style report: AI tells, repeats, pacing, tags."], ["👥 Cast", "Who's in which scene, continuity flags."], ["🕰 Timeline", "The day each scene happens."], ["⋯ More", "📖 Build (EPUB, Word for D2D), 🏷 Kit (store details), 🎙 Voices (narration)."], ["🔎 Find", "Find and replace across the whole book."]];
+  const nets = [["Autosave", "A second after you stop typing. ⌘S if you like."], ["History", "Earlier versions of every scene."], ["Seals", "A frozen copy nothing can change."], ["Trash", "Deleted scenes wait in 🗑 Trash, ready to restore."], ["Backup", "One zip of the whole library."]];
+  const keys = [["⌘S", "Save now"], ["⌘F", "Find and replace"], ["⌘⇧↩", "Focus: just the page"], ["⌘B · ⌘I", "Bold · italic"], ["Esc", "Close a window · leave Focus"]];
   document.getElementById("out").innerHTML = `<div class="page paper"><div class="band"><div><div class="mark">The Writing Desk · Quick start · ${pc ? "Windows" : "Mac"}</div>
       <h1>Your first <i>hour</i> at the Desk</h1><p>Seven steps from empty folder to a book on the road. Pin it by the screen.</p></div></div>
     <div class="qb"><div><h2>Seven <i>steps</i></h2>${steps.map((t, i) => `<div class="step"><b>${i + 1}</b><p>${sw(t)}</p></div>`).join("")}
-        <h2 style="margin-top:14px">The <i>road</i></h2><div class="chips">${["Setup", "Outline", "Draft", "Revise", "Edit", "Format", "Publish", "Market"].map(s => `<span class="chip">${s}</span>`).join('<span class="arr">›</span>')}</div>
+        <h2 style="margin-top:14px">The <i>road</i></h2><div class="chips">${["Setup", "Outline", "Draft", "Revise", "Polish", "Format", "Publish", "Market"].map(s => `<span class="chip">${s}</span>`).join('<span class="arr">›</span>')}</div>
         <p class="tip">Format, Publish and Market each carry a step-by-step guide: Vellum, KDP, Draft2Digital, the email list, launch.</p>
         <h2>Handy <i>keys</i></h2><div class="box keys">${keys.map(([k, v]) => `<div class="row"><span><kbd>${sw(k)}</kbd></span><span>${v}</span></div>`).join("")}</div>
       </div>

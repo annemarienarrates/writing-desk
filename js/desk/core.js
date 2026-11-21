@@ -3,6 +3,34 @@
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const num = n => (n || 0).toLocaleString();
+  const MOD = WDHelp.isPC() ? "Ctrl+" : "⌘";
+  // the version this page loaded, from its own ?v= stamp; version.json says what's on the site now
+  const VERSION = (document.currentScript && new URL(document.currentScript.src).searchParams.get("v")) || "dev";
+  async function checkVersion() {
+    if (VERSION === "dev" || $("#newver")) return;
+    try {
+      const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
+      const { v } = await r.json(); if (!v || v === VERSION) return;
+      const c = document.createElement("button"); c.id = "newver"; c.className = "chip newver"; c.title = "A newer version of the Desk is on the site";
+      c.textContent = "✦ New version · Reload"; c.onclick = async () => { try { await saveNow(); } catch (e) { } location.reload(); };
+      const at = $("#savechip"); at ? at.before(c) : document.body.prepend(c);
+    } catch (e) { }
+  }
+  setInterval(checkVersion, 15 * 60 * 1000); addEventListener("focus", () => checkVersion());
+  // the date the store rules were checked, and a nudge once it's a year old
+  function rulesNote() {
+    const d = new Date(Forge.rulesChecked() + "T12:00:00").toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    return Forge.rulesStale()
+      ? `<div class="card hint rules"><b>These store rules were last checked in ${d}, over a year ago.</b> Prices, fees and limits change. <button class="btn small" data-rulescopy>Copy a check-up prompt for Claude</button> <button class="btn small quiet" data-rulesok>I've checked: they're current</button></div>`
+      : `<p class="small muted rules">Store rules last checked ${d}. <a href="#" data-rulescopy>Copy a check-up prompt for Claude</a> · <a href="#" data-rulesok>Mark checked today</a></p>`;
+  }
+  function wireRules(el, redraw) {
+    $$("[data-rulescopy]", el).forEach(b => b.onclick = e => { e.preventDefault(); copyText(Forge.rulesPrompt()); });
+    $$("[data-rulesok]", el).forEach(b => b.onclick = guard(async e => { e.preventDefault(); Store.settings.rulesChecked = Store.today(); await Store.saveSettings(); toast("Noted. Update anything that changed in the Kit and the guides' advice with Claude."); redraw && redraw(); }));
+  }
+  // a writer who asked for lighter guidance: the Forge keeps its checklists but drops the notes and gates
+  const writerOf = book => (Store.settings.writers || []).find(w => w.name === book.writer) || null;
+  const isLight = book => { const w = writerOf(book); return !!(w && w.light); };
   const main = $("#main");
   const THEMES = [["ledger", "Ledger — warm paper & brass (light)"], ["archive", "Archive — cool paper & ink (light)"], ["lamp", "Lamp — lamplit dark"], ["nocturne", "Nocturne — violet dark"], ["foundry", "Foundry — soot, smoke & whisky"], ["afterglow", "Afterglow — violet night & sunset neon"], ["velvet", "Velvet — wine, black velvet & rose gold"], ["signal", "Signal — hot pink & acid yellow on black"], ["phosphor", "Phosphor — green-screen terminal"], ["sanguine", "Sanguine — neon blood red, blackletter titles"]];
 

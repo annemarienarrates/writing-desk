@@ -323,7 +323,12 @@ The style checker's extra tells, budgets and ignored lines for this genre live b
     async trashScene(book, ch, sc) {
       const cd = await this.chapterDir(book, ch), t = await readFile(cd, sc.file);
       const tr = await dirAt(await this.bookDir(book, true), ["Trash"], true);
-      await writeFile(tr, await freeName(tr, `${stamp()} ${safe(ch.title)} - ${sc.file.replace(/\.md$/, "")}`, ".md"), t ? t.text : "");
+      const tname = await freeName(tr, `${stamp()} ${safe(ch.title)} - ${sc.file.replace(/\.md$/, "")}`, ".md");
+      await writeFile(tr, tname, t ? t.text : "");
+      // remember where it came from, so it can go back
+      const ix = await readFile(tr, "trash.json"); let idx = {}; try { idx = ix ? JSON.parse(ix.text) : {}; } catch (e) { }
+      idx[tname] = { chapter: ch.title, chapterId: ch.id, scene: sc.title, sceneId: sc.id, beats: sc.beats || "", status: sc.status || "", date: new Date().toISOString() };
+      await writeFile(tr, "trash.json", JSON.stringify(idx, null, 1));
       await cd.removeEntry(sc.file);
       ch.scenes.splice(ch.scenes.indexOf(sc), 1);
       await this.saveBook(book);
@@ -334,6 +339,29 @@ The style checker's extra tells, budgets and ignored lines for this genre live b
       try { await md.removeEntry(ch.folder, { recursive: true }); } catch (e) { }
       book.chapters.splice(book.chapters.indexOf(ch), 1);
       await this.saveBook(book);
+    },
+
+    // ---------- trash: what was deleted, and putting it back ----------
+    async listTrash(book) {
+      const tr = await tryDir(await this.bookDir(book, true), ["Trash"]); if (!tr) return [];
+      const ix = await readFile(tr, "trash.json"); let idx = {}; try { idx = ix ? JSON.parse(ix.text) : {}; } catch (e) { }
+      return (await names(tr, "file")).filter(n => /\.md$/.test(n)).map(n => {
+        const m = n.match(/^(\d{4}-\d\d-\d\d) (\d\d)\.(\d\d)\.\d\d (.*?) - (.*)\.md$/), i = idx[n] || {};
+        return { name: n, when: m ? `${m[1]} ${m[2]}:${m[3]}` : "", chapter: i.chapter || (m ? m[4] : ""), chapterId: i.chapterId, scene: i.scene || (m ? m[5].replace(/ \(\d+\)$/, "") : n.replace(/\.md$/, "")), beats: i.beats || "", status: i.status || "" };
+      }).sort((a, b) => b.name.localeCompare(a.name));
+    },
+    async readTrash(book, name) { const tr = await dirAt(await this.bookDir(book, true), ["Trash"]); const f = await readFile(tr, name); return f ? f.text : ""; },
+    async restoreTrash(book, item) {
+      const tr = await dirAt(await this.bookDir(book, true), ["Trash"]);
+      const f = await readFile(tr, item.name); if (!f) return null;
+      let ch = book.chapters.find(c => c.id === item.chapterId) || book.chapters.find(c => c.title === item.chapter);
+      if (!ch) ch = await this.addChapter(book, item.chapter || "Restored");
+      const sc = await this.addScene(book, ch, item.scene || "Restored scene", null, f.text, true);
+      if (item.beats) sc.beats = item.beats; if (item.status) sc.status = item.status;
+      await this.saveBook(book);
+      await tr.removeEntry(item.name);
+      const ix = await readFile(tr, "trash.json"); if (ix) { try { const idx = JSON.parse(ix.text); delete idx[item.name]; await writeFile(tr, "trash.json", JSON.stringify(idx, null, 1)); } catch (e) { } }
+      return { ch, sc };
     },
 
     // ---------- snapshots: rolling history per scene ----------

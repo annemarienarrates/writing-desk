@@ -33,7 +33,7 @@ async def main():
         await pg.evaluate("""async(t)=>{const bk=Store.books.find(x=>x.title==='The Salt Road'); await Store.writeScene(bk,bk.chapters[0],bk.chapters[0].scenes[0],t,true);
           bk.cast=[{name:'Mara Voss',aliases:['Mara'],kind:'person',voice:'f'},{name:'Teo Ruiz',aliases:['Teo'],kind:'person',voice:'m'},{name:'Ines',aliases:[],kind:'person'}]; await Store.saveBook(bk);}""", TEXT)
         await pg.goto(U+"?test#/book/The%20Salt%20Road"); await pg.reload(); await pg.wait_for_timeout(1800)
-        await pg.click("#rail [data-ft=voices]"); await pg.wait_for_timeout(1500)
+        await pg.click("#moreb"); await pg.click(".moremenu [data-ft=voices]"); await pg.wait_for_timeout(1500)
         await pg.click("[data-vf=all]"); await pg.wait_for_timeout(800)
         rows = await pg.evaluate("()=>[...document.querySelectorAll('.vline')].map(r=>[r.querySelector('select').value, r.querySelector('.vtext').textContent.slice(0,40), r.querySelector('.vhow').textContent, r.querySelector('.vtone').value])")
         for r in rows: print(r)

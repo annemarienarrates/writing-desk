@@ -14,6 +14,9 @@
         ${pens.length ? `<select id="fpen"><option value="">All pen names</option>${pens.map(p => `<option ${f.pen === p ? "selected" : ""}>${esc(p)}</option>`).join("")}</select>` : ""}
         ${writers.length > 1 ? `<select id="fwr"><option value="">All writers</option>${writers.map(p => `<option ${f.writer === p ? "selected" : ""}>${esc(p)}</option>`).join("")}</select>` : ""}
         <a class="btn primary" href="#/new">New book</a></div></div>
+      ${(() => { let l = null; try { l = JSON.parse(localStorage.getItem("wd-last" + (Store.testMode ? "-test" : "")) || "null"); } catch (e) { }
+        const b = l && Store.byFolder(l.folder), hit = b && Store.find(b, l.id); if (!hit) return "";
+        return `<a class="card continue" href="#/book/${encodeURIComponent(b.folder)}/${hit.sc.id}"><span class="muted small">Continue writing</span><b>${esc(b.title)}</b><span>${esc(hit.ch.title)} › ${esc(hit.sc.title)} · ${num(hit.sc.words)} words</span><span class="go">→</span></a>`; })()}
       ${!(S.writers || []).some(w => (w.name && w.name !== "Me") || (w.pens || []).some(Boolean)) ? `<div class="card hint">Add your name and pen names in <a href="#/settings">Settings</a> so books can be filed under them.</div>` : ""}
       ${!Store.books.length ? `<div class="card empty"><h2>No books yet</h2><p>Start a book from scratch, or bring in a manuscript you already have.</p><a class="btn primary" href="#/new">New book</a></div>` : ""}
       ${order.map(k => `<section class="shelf"><h3>${k ? `<a class="plaque" href="#/series/${encodeURIComponent(k)}" title="The series: every book, who's in which, continuity">${esc(k)} ›</a>` : "Standalone"}</h3><div class="shelf-row">${groups[k].map(b => {

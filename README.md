@@ -43,11 +43,17 @@ This repository holds only the app. Your books never come here. They live as pla
 - `js/store.js` (the library folder), `js/lamp.js` (the Lamp Room link) and one file per tool: `import`, `editor`, `forge`, `dictate`, `checks`, `cast`, `build`, `kit`, `voices`, `help`.
 - `js/desk/` holds the screens, one file each, loaded in order by `index.html` (they share one scope, so order matters and `main.js` goes last): `core` (helpers, dialogs, saving the open scene, routing), `start`, `shelf`, `desk` (the book screen), `forge`, `tools` (Check, Timeline), `series`, `publish` (Build, Kit), `voices`, `cast`, `safety` (help page, History, Seals, genre packs), `settings`, `main`.
 
+## Publishing an update
+Run `python3 tools/bump.py` before each push. It stamps every `?v=` in `index.html` and `version.json` with the same time, so browsers fetch the new files, and anyone with the Desk already open sees **✦ New version · Reload**.
+
+## Store rules
+The Format, Publish and Market guides (`js/forge.js`) and the Kit's limits (`js/kit.js`) were last checked against KDP and Draft2Digital on `Forge.RULES_CHECKED`. After a year the Desk asks the writer to check again. When you update them, change that date.
+
 ## Tests
 `tests/` runs the Desk in a real Chrome against the `?test` library (made-up books only).
-- Needs Python 3, `pip install playwright`, Google Chrome, and the `lamp-room` repo cloned next to this one.
+- Needs Python 3, `pip install playwright`, Google Chrome, and the `lamp-room` repo cloned next to this one. `run_all.py` serves the parent folder on port 8800 itself; for the guide scripts, run `python3 -m http.server 8800` in the parent folder first.
 - `python3 tests/run_all.py` runs everything (about four minutes); `python3 tests/run_all.py t9 t14` runs a few.
-- What they cover: t1–t4 shelf, editor, seals · t7 Lamp Room writing projects · t8 Forge · t9 Check · t10 publishing guides · t11 stats · t12 shelf layout · t13 series · t14 Build and EPUB · t15 Kit · t16–t17 Voices to the Lamp Room · th help · tw renaming a writer.
+- What they cover: t1–t4 shelf, editor, seals · t7 Lamp Room writing projects · t8 Forge · t9 Check · t10 publishing guides · t11 stats · t12 shelf layout · t13 series · t14 Build and EPUB · t15 Kit · t16–t17 Voices to the Lamp Room · th help · tw renaming a writer · t18 the November cleanup (slim header, focus, find and replace, ignoring a finding, scene status and beats, Trash restore, lighter guidance, Continue) · t19 the Lamp Room keeping a stage or pace the Desk just wrote.
 - `tests/guide_shots.py` retakes the guide's screenshots and `tests/guide_pdf.py` prints the four PDFs. Run them after any change to the screens.
 
 ## Library layout

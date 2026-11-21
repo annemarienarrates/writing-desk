@@ -80,7 +80,7 @@
     shelf: ["shelf", "The bookshelf. Each series stands on its own shelf under a brass plaque."],
     newbook: ["new", "New book: start with a blank page, or bring in a Word file."],
     writing: ["desk", "The Desk: chapters and scenes on the left, the page, and the side panel on the right."],
-    stats: ["stats", "The stats bar, with the tool tabs and the Forge stages underneath."],
+    stats: ["stats", "The stats line folded and opened, with the tools and the Forge stages underneath."],
     forge: ["forge", "A Forge stage: a short note, the checklist, and the prompt for Claude."],
     check: ["check", "Check: findings grouped by kind, each one a click away from the page."],
     cast: ["timeline", "The timeline: one line per scene, with the day it happens."],
@@ -108,9 +108,9 @@
     <h2>What's <i>inside</i></h2><p class="lead">New here? Read the first section and you're writing in five minutes. Everything after it is for when you need it.</p>
     <div class="rows">${H.map((s, i) => `<div class="r"><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="t">${s.icon} ${esc(s.title)}</span><span class="p" data-p="${s.id}"></span></div>`).join("")}</div>
     <div class="road"><h3>How a book moves through the Desk</h3><p>The Forge stages are the road. Each one has a checklist, a prompt for Claude, and a gate before the next.</p>
-      <div class="chips">${["Setup", "Outline", "Draft", "Revise", "Edit", "Format", "Publish", "Market"].map(s => `<span class="chip st">${s}</span>`).join('<span class="arr">›</span>')}</div>
+      <div class="chips">${["Setup", "Outline", "Draft", "Revise", "Polish", "Format", "Publish", "Market"].map(s => `<span class="chip st">${s}</span>`).join('<span class="arr">›</span>')}</div>
       <p style="margin:14px 0 8px">The tools sit beside the stages. Use them whenever you like:</p>
-      <div class="chips">${["✎ Manuscript", "✓ Check", "👥 Cast", "🕰 Timeline", "📖 Build", "🏷 Kit", "🎙 Voices"].map(s => `<span class="chip">${s}</span>`).join("")}</div></div>
+      <div class="chips">${["✎ Manuscript", "✓ Check", "👥 Cast", "🕰 Timeline", "⋯ More: 📖 Build · 🏷 Kit · 🎙 Voices"].map(s => `<span class="chip">${s}</span>`).join("")}</div></div>
     </div><div class="folio">2</div></div>`);
   out.appendChild(toc);
   // ---- pages

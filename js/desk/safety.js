@@ -64,11 +64,12 @@
   }
   async function showSeals() {
     const book = E.book, seals = await Store.listSeals(book);
-    if (!seals.length) { toast("No sealed versions yet. Use 🔒 Seal to make one."); return; }
-    await modal(`<h2>Sealed versions</h2><div class="seals">${seals.map((s, i) => `<div class="seal"><div><b>🔒 ${esc(s.name)}</b><div class="small muted">${new Date(s.date).toLocaleString()} · ${s.scope === "book" ? "whole book" : esc((s.chapters || []).join(", "))} · ${num(s.words)} words</div><div class="small" id="v${i}"></div></div>
+    await modal(`<h2>Sealed versions</h2><div class="row"><button class="btn primary" id="sealnew">🔒 Seal a new version…</button></div>
+      ${seals.length ? "" : `<p class="small muted">None yet. A seal is a copy of a chapter or the whole book that nothing can change, not the Desk, not Claude. Make one before a big rewrite or before sending a draft out.</p>`}<div class="seals">${seals.map((s, i) => `<div class="seal"><div><b>🔒 ${esc(s.name)}</b><div class="small muted">${new Date(s.date).toLocaleString()} · ${s.scope === "book" ? "whole book" : esc((s.chapters || []).join(", "))} · ${num(s.words)} words</div><div class="small" id="v${i}"></div></div>
       <div class="row"><button class="btn small" data-view="${i}">Read</button><button class="btn small" data-ver="${i}">Check fingerprint</button><button class="btn small" data-draft="${i}">New draft from this</button></div></div>`).join("")}</div>
       <div class="row end"><button class="btn quiet" data-close>Close</button></div>`,
       { wide: true, mount: (d, close) => {
+        $("#sealnew", d).onclick = guard(async () => { close(); await sealDialog(); });
         $$("[data-ver]", d).forEach(b => b.onclick = guard(async () => { const i = +b.dataset.ver, r = await Store.verifySeal(book, seals[i]); const bad = r.results.filter(x => x.state !== "ok");
           $("#v" + i, d).innerHTML = r.ok ? `<span class="badge ok">Unchanged since it was sealed ✓</span>` : `<span class="badge bad">Changed: ${bad.length ? bad.map(x => esc(x.path) + " (" + x.state + ")").join(", ") : "the file list was edited"}</span>`; }));
         $$("[data-view]", d).forEach(b => b.onclick = guard(async () => { const s = seals[+b.dataset.view]; let html = ""; let last = "";

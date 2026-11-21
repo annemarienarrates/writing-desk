@@ -42,7 +42,7 @@ async def main():
         await pg.screenshot(path=str(OUT/"history.png"))
         await pg.click(".wd-dlg [data-close]"); await pg.wait_for_timeout(300)
         # 4. seal whole book, verify, tamper, verify
-        await pg.click("#seal"); await pg.fill("#sn","Draft 1 beta"); await pg.click("#sf .btn.primary"); await pg.wait_for_timeout(1500)
+        await pg.click("#seals"); await pg.click("#sealnew"); await pg.fill("#sn","Draft 1 beta"); await pg.click("#sf .btn.primary"); await pg.wait_for_timeout(1500)
         await pg.click("#seals"); await pg.wait_for_timeout(600)
         await pg.click("[data-ver='0']"); await pg.wait_for_timeout(600)
         print("4 verify:", await pg.inner_text("#v0"))

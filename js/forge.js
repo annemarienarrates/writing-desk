@@ -22,7 +22,7 @@
       intro: "The full-book sweep (the editor pass), the bible and genre-pack cleanup, the Scrivener exports and the next-book handoff.",
       prompt: c => `series-forge stage 14: ${c.series} Book ${c.n}. Full-book sweep. The latest manuscript is in my Writing Desk library: Books/${c.folder}.`,
       items: [["sweep", "Editor markup and sweep report received"], ["cleanup", "Bible and genre pack cleanup approved", true], ["exports", "Bible, reference sheet, trope ledger and archive exported"], ["handoff", "Next-book handoff written"], ["refs", "Fresh bible and outline copies added to this book's reference shelf"]] },
-    { key: "aedit", label: "Edit", lamp: "aedit", forge: "Your pass on the markup",
+    { key: "aedit", label: "Polish", lamp: "aedit", forge: "Your pass on the markup",
       intro: "Work through the editor markup, then bring the final manuscript back.",
       prompt: c => `series-forge: ${c.series} Book ${c.n}. My pass on the editor markup is done. Scan the final manuscript in my Writing Desk library (Books/${c.folder}) for merge typos, then run Stage 13 on the changed chapters.`,
       items: [["markup", "Every suggestion accepted or rejected"], ["merge", "Merge-typo scan clean"], ["final", "Manuscript marked final"], ["seal", "Final draft sealed here (🔒 Seal)"]] },
@@ -108,5 +108,10 @@
       return changed;
     }
   };
+  // when the store rules in the Format, Publish and Market guides and the Kit's limits were last checked against KDP and Draft2Digital
+  Forge.RULES_CHECKED = "2026-11-19";
+  Forge.rulesChecked = () => (window.Store && Store.settings && Store.settings.rulesChecked) || Forge.RULES_CHECKED;
+  Forge.rulesStale = () => (Date.now() - new Date(Forge.rulesChecked() + "T12:00:00")) > 365 * 864e5;
+  Forge.rulesPrompt = () => `Please check the current KDP and Draft2Digital rules, with a web search, against what my Writing Desk says (last checked ${Forge.rulesChecked()}): KDP's 70% royalty price band and delivery fee, Draft2Digital's cut and any fees, KDP Select's terms, the KDP title/subtitle/description/keyword limits, the number of KDP categories, and Draft2Digital's description and keyword limits. List only what has changed, with the source for each.`;
   window.Forge = Forge;
 })();

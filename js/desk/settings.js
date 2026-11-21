@@ -38,10 +38,12 @@
         ${[0, 1].concat((w.pens || []).slice(2).map((_, j) => j + 2)).map(j => `<label>Pen name ${j + 1}<input data-p="${i}:${j}" value="${esc((w.pens || [])[j] || "")}"></label>`).join("")}
         <label class="short">Monthly goal<input type="number" min="0" step="1000" data-goal="${i}" value="${esc(w.monthGoal || "")}" placeholder="words"></label>
         <label class="short">Writing pace<input type="number" min="100" step="50" data-pace="${i}" value="${esc(w.pace || "")}" placeholder="words/hr"></label>
+        <label class="check short" title="Lighter guidance keeps each Forge stage's checklist and prompt but drops the notes and the gates"><input type="checkbox" data-light="${i}" ${w.light ? "checked" : ""}> Lighter guidance</label>
         <button class="btn small quiet" data-morep="${i}" title="Another pen name">+ pen name</button>${S.writers.length > 1 ? `<button class="btn small quiet" data-delw="${i}" title="Remove writer">✕</button>` : ""}</div>`).join("");
       $$("[data-w]").forEach(x => { x.oninput = () => { S.writers[+x.dataset.w].name = x.value.trim() || "Writer"; save(); };
         x.onchange = guard(async () => { const to = S.writers[+x.dataset.w].name; save(); const n = await Store.renameWriter(x.dataset.old, to); x.dataset.old = to; if (n) toast(`${n} book${n > 1 ? "s" : ""} moved to ${to}`); }); });
       $$("[data-p]").forEach(x => x.oninput = x.onchange = () => { const [i, j] = x.dataset.p.split(":").map(Number); const p = S.writers[i].pens = S.writers[i].pens || []; p[j] = x.value.trim(); S.writers[i].pens = p.map(v => v || ""); save(); });
+      $$("[data-light]").forEach(x => x.onchange = () => { S.writers[+x.dataset.light].light = x.checked; save(); });
       $$("[data-goal]").forEach(x => x.oninput = x.onchange = () => { S.writers[+x.dataset.goal].monthGoal = +x.value || 0; save(); });
       $$("[data-pace]").forEach(x => x.onchange = guard(async () => { const w = S.writers[+x.dataset.pace]; if (+x.value > 0) { await setPaceFor(w.name, +x.value); toast("Writing pace saved" + (Lamp.state === "ready" && Lamp.keyOf(w.name) ? ", in the Lamp Room too." : ".")); } }));
       (async () => { for (const [i, w] of S.writers.entries()) { const p = await paceOf(w.name); const inp = $(`[data-pace="${i}"]`); if (inp && p.from !== "default") inp.value = p.wph; if (inp && p.from === "lamp") inp.title = "From the Lamp Room's settings; changing it here changes it there"; } })();

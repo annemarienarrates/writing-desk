@@ -22,9 +22,11 @@ async def main():
         await pg.goto(U+"?test#/series/"+ (await pg.evaluate("()=>Store.books[0].series"))); await pg.wait_for_timeout(2000); await shot("series")
         await pg.goto(U+"?test#/shelf"); await pg.wait_for_timeout(2000); await shot("shelf")
         await pg.goto(U+"?test#/book/The%20Salt%20Road"); await pg.wait_for_timeout(2500); await shot("desk")
-        await shot("stats", {"x":262,"y":52,"width":782,"height":104})
+        await pg.click("#stopen"); await pg.wait_for_timeout(500)
+        await shot("stats", {"x":262,"y":52,"width":782,"height":150})
+        await pg.click("#stclose"); await pg.wait_for_timeout(300)
         for k,n in [("draft","forge"),("check","check"),("cast","cast"),("time","timeline"),("build","build"),("kit","kit"),("voices","voices"),("publish","publish")]:
-            await pg.click(f"#rail [data-ft={k}]"); await pg.wait_for_timeout(1800); await shot(n)
+            await pg.evaluate(f"()=>document.querySelector('#rail [data-ft={k}]').click()"); await pg.wait_for_timeout(1800); await shot(n)
         await pg.goto(U+"?test#/settings"); await pg.wait_for_timeout(1500); await shot("settings")
         await pg.goto(U+"?test#/new"); await pg.wait_for_timeout(1200); await shot("new")
         await b.close()

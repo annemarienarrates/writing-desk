@@ -55,7 +55,7 @@ async def main():
         pg = await ctx.new_page(); errs=[]
         pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type=="error" else None)
         await pg.goto(U+"?test&fresh#/book/The%20Salt%20Road"); await pg.wait_for_timeout(1800)
-        await pg.click("#rail [data-ft=kit]"); await pg.wait_for_timeout(800)
+        await pg.click("#moreb"); await pg.click(".moremenu [data-ft=kit]"); await pg.wait_for_timeout(800)
         await pg.click("#kprompt"); await pg.wait_for_timeout(300)
         print("prompt:", (await pg.evaluate("navigator.clipboard.readText()"))[:300].replace("\n"," / "))
         await pg.click("#kpaste"); await pg.wait_for_timeout(300); await pg.fill("#kmd", MD); await pg.click("#kgo"); await pg.wait_for_timeout(1000)

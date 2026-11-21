@@ -21,6 +21,7 @@
     { id: "shelf", icon: "📚", title: "The bookshelf",
       lead: "Every book in your library, standing on a shelf. Click a cover to open it.",
       items: [
+        ["Continue writing", "The card at the top takes you straight back to the last scene you had open."],
         ["Covers", "Shown whole, never cropped. Add or change a cover in a book's side panel under Book."],
         ["Series plaques", "Books in the same series stand together behind a brass plaque. Click the plaque for the series page."],
         ["♥ number", "How many love scenes are still marked to write in that book."],
@@ -48,19 +49,22 @@
       items: [
         ["Saving", "Automatic, a second after you stop typing. The chip at the top says Saved. ⌘S saves this instant if you like the habit."],
         ["Chapters and scenes", "+ Chapter at the bottom of the left list; the + beside a chapter adds a scene. Drag either to move it. Hover for rename and trash."],
+        ["Scene status", "The dot before each scene: click it to go from no status to Draft (gold), Revised (blue) and Final (green). Where you are, across the whole book, at a glance."],
+        ["🔎 Find", "⌘F finds a word or phrase in this scene, this chapter or the whole book, and can replace it everywhere (renaming a character, say). Every scene it changes keeps its old text in History."],
+        ["⛶ Focus", "Just the page, full screen. ⌘⇧↩ or the Focus button; Esc comes back."],
         ["Book page or Plain", "Book page looks like a printed page; Plain is a calm, wide writing box. Switch with the button above the page."],
         ["Formatting", "⌘B bold, ⌘I italic. Type * * * on its own line for a scene break. Pasting from Word or Google Docs keeps italics and drops the clutter."],
         ["Love scenes", "Type [xx] (or [xx — the barn]) where a love scene will go. It's tinted on the page, counted with a ♥ and listed under Beats so none get forgotten."],
-        ["Side panel", "Beats: this chapter's outline. Cast: who's in this scene. Reference: your bible and codex copies. Book: details, cover, import. Hide it with Hide panel."],
+        ["Side panel", "Beats: this chapter's outline, then this scene's status and its own beats. In scene: who's in it. Reference: your bible and codex copies. Book: details, cover, import. Hide it with Hide panel."],
         ["Dictation", "Click 🎙 Dictate and talk. Say “comma”, “period”, “question mark”, “new paragraph”, “scene break”. Say “stop dictating” or click again to stop."]
       ] },
 
     { id: "stats", icon: "📈", title: "Stats, goals and sprints",
-      lead: "The bar across the top of every book.",
+      lead: "The thin line across the top of every book. Click ▸ to open the full stats; ▾ folds them back to one line.",
       items: [
         ["Words", "The whole book as it stands, with a bar toward its word target."],
         ["This month", "Words written on this book this month. Days where you cut more than you wrote count as zero, so editing never drags you below nothing."],
-        ["All books, this month", "Everything you've written this month across all your books, against your monthly goal."],
+        ["All books, month", "Everything you've written this month across all your books, against your monthly goal."],
         ["Per month", "This book's average since it started."],
         ["Book speed", "How many months your finished books took on average, and how long this one has been going."],
         ["Pace and monthly goal", "Pace is words per hour, with the hours left to reach the book's target. Set it and your monthly goal in Settings ▸ Writers. It's the same pace as the Lamp Room's Settings, so changing one changes both."],
@@ -68,9 +72,9 @@
       ] },
 
     { id: "forge", icon: "⚒", title: "The Forge stages",
-      lead: "The tabs after the tools: Setup, Outline, Draft, Revise, Edit, Format, Publish, Market. Your road from idea to launch.",
+      lead: "The row of stages on the right of the tabs: Setup, Outline, Draft, Revise, Polish, Format, Publish, Market. Your road from idea to launch.",
       steps: [
-        "Click the stage with the bright edge. That's where you are.",
+        "Click the stage with the dot (●). That's where you are; finished stages have a ✓.",
         "Read the short note at the top, then work through the checklist. Tick things off as you do them.",
         "Items marked as a gate must be ticked before the next stage opens. They're the ones that hurt to skip.",
         "Copy the prompt in the box and paste it into the series' Claude Project chat. It tells Claude exactly where the book stands.",
@@ -78,7 +82,9 @@
       ],
       items: [
         ["Format, Publish, Market", "Each has a step-by-step guide: Vellum for paperbacks, uploading to KDP and Draft2Digital, pricing, the email list, author swaps and where to get featured."],
-        ["Going back", "Reopen this stage on any finished stage. Nothing is deleted."]
+        ["Going back", "Reopen this stage on any finished stage. Nothing is deleted."],
+        ["Lighter guidance", "Settings ▸ Writers ▸ Lighter guidance, for a writer who knows the road: the stages keep their checklists and prompts, and drop the notes and the gates."],
+        ["Store rules", "The guides and the Kit say when their prices, fees and limits were last checked. Once that's a year old they ask you to check again, with a ready prompt for Claude."]
       ] },
 
     { id: "check", icon: "✓", title: "Check: the style report",
@@ -86,6 +92,7 @@
       items: [
         ["What it finds", "AI tells and stock phrases, overused words, echoes (the same word too close), repeated phrases across chapters, samey sentence starts, pacing, readability, dialogue tags, adverbs, filter words, passive voice, em-dashes and “not X but Y”."],
         ["Show in the page", "Every finding has a link that jumps to it and lights it up. Fix it and click Check again."],
+        ["Ignore", "A finding you meant (a callback, a catchphrase): Ignore stops flagging that spot, and Ignore this in the whole book stops flagging the phrase. Show them all again is at the bottom of the report."],
         ["Dialogue is safe", "Most checks only look at narration. Characters are allowed to talk badly."],
         ["Genre packs", "Settings ▸ Genre packs. Each genre has its own watch-list and limits (how many times a pet name or a catchphrase can appear). Edit them to suit you."]
       ] },
@@ -100,7 +107,7 @@
       ] },
 
     { id: "build", icon: "📖", title: "Build: the ebook and Word files",
-      lead: "When the words are done. Click 📖 Build.",
+      lead: "When the words are done. Click ⋯ More ▸ 📖 Build.",
       steps: [
         "Check the pen-name profile: website, newsletter link, the free book you offer, your bio. Fill it once; every book by that pen name uses it.",
         "Tick the front and back matter you want: title page, copyright, also-by list, about the author, a sign-up page and so on. Click any of them to read or edit the text.",
@@ -115,7 +122,7 @@
       ] },
 
     { id: "kit", icon: "🏷", title: "Kit: the publishing details",
-      lead: "Everything the stores ask for, in one place, with copy buttons. Click 🏷 Kit.",
+      lead: "Everything the stores ask for, in one place, with copy buttons. Click ⋯ More ▸ 🏷 Kit.",
       steps: [
         "Click Copy the kit prompt and paste it into the series' Claude Project chat.",
         "Copy Claude's whole reply and click Paste Claude's kit…. The Desk sorts it into the right boxes.",
@@ -128,7 +135,7 @@
       ] },
 
     { id: "voices", icon: "🎙", title: "Voices: from book to audiobook",
-      lead: "Works out who says each line, then makes the narration scripts. Click 🎙 Voices.",
+      lead: "Works out who says each line, then makes the narration scripts. Click ⋯ More ▸ 🎙 Voices.",
       steps: [
         "Choose Duet (men's lines blue, women's pink, the System yellow) or Full cast (a colour for every character).",
         "Look at the lines it wasn't sure about and pick the speaker. Every line lets you change its speaker.",
@@ -154,8 +161,8 @@
       items: [
         ["History", "Each scene keeps earlier versions: one every ten minutes while you write, plus one whenever it opens. Click History, pick a time on the left to read it, then Restore this version."],
         ["Changed elsewhere", "If a scene changed outside the Desk (say, on another computer), it asks: Keep mine or Take the outside version. Both are saved in History either way."],
-        ["🔒 Seal", "Freezes a chapter or the whole book with a fingerprint. Nothing can change a seal, ever. Check fingerprint proves it; New draft from this starts fresh from it."],
-        ["Trash", "Deleted chapters and scenes go to the book's Trash folder, not into thin air."],
+        ["🔒 Seals", "Seal a new version freezes a chapter or the whole book with a fingerprint. Nothing can change a seal, ever. Check fingerprint proves it; New draft from this starts fresh from it."],
+        ["🗑 Trash", "Deleted scenes wait in the book's Trash. Click 🗑 Trash under the chapter list to read one or Restore it to its chapter."],
         ["Back up", "Settings ▸ Back up library… makes one zip of everything. Do it before a big change, and keep a copy somewhere else."]
       ] },
 
@@ -170,7 +177,7 @@
 
     { id: "keys", icon: "⌨", title: "Shortcuts and spoken words",
       keys: [
-        ["⌘S", "Save now"], ["⌘B", "Bold"], ["⌘I", "Italic"], ["⌘Z", "Undo"], ["⌘⇧Z", "Redo"], ["Esc", "Close a window"], ["Enter", "In a scene title: jump to the page"]
+        ["⌘S", "Save now"], ["⌘F", "Find and replace"], ["⌘⇧↩", "Focus: just the page"], ["⌘B", "Bold"], ["⌘I", "Italic"], ["⌘Z", "Undo"], ["⌘⇧Z", "Redo"], ["Esc", "Close a window"], ["Enter", "In a scene title: jump to the page"]
       ],
       spoken: [
         ["comma", ","], ["period / full stop", "."], ["question mark", "?"], ["exclamation point", "!"], ["colon · semicolon", ": ;"], ["dash", "—"], ["ellipsis", "…"],
@@ -183,6 +190,7 @@
         ["No 🎙 Dictate button", "Dictation needs Chrome and the internet. If it stops at once, allow the microphone from the 🔒 in the address bar."],
         ["A book is missing", "Check the library folder in Settings. Each book is a folder under Books; nothing leaves it except into Trash."],
         ["The Lamp Room link is grey", "Settings ▸ Lamp Room: click Connect the Lamp Room library and allow it."],
+        ["✦ New version · Reload", "The Desk has been updated since you opened it. Click it: your words are saved first."],
         ["Something looks broken", "Reload the page (⌘R). Your words were already saved. If it keeps happening, tell Claude what you clicked."]
       ] }
   ];

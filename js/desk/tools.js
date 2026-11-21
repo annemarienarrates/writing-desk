@@ -10,10 +10,19 @@
     const scenes = chs ? await scenesOf(book, chs) : E.sc ? (await scenesOf(book, [E.ch])).filter(x => x.id === E.sc.id) : [];
     const pack = book.genre ? await Store.readPack(book.genre) : null;
     const R = Checks.run(scenes, pack && pack.checks, (book.cast || []).flatMap(c => [c.name, ...(c.aliases || [])]).flatMap(n => n.split(" ")), chs ? chs.length : 1);
+    // findings you've said are deliberate (per book): whole phrases, or one spot
+    const IG = book.checkIgnore = book.checkIgnore || { phrases: [], spots: [] }; let hidden = 0;
+    const spotKey = e => e.scene + "|" + (e.text || e.find || "");
+    const keepEx = list => { const out = (list || []).filter(e => !IG.spots.includes(spotKey(e))); hidden += (list || []).length - out.length; return out; };
+    const keepRows = (kind, list, key) => { const out = list.filter(r => !IG.phrases.includes(kind + ":" + key(r))); hidden += list.length - out.length; return out; };
+    R.tellList = keepRows("tell", R.tellList, t => t.k).map(t => ({ ...t, ex: keepEx(t.ex) }));
+    R.repeats = keepRows("repeat", R.repeats, r => r.k).map(r => ({ ...r, where: keepEx(r.where) }));
+    R.echoList = keepRows("echo", R.echoList, e => e.w).map(e => ({ ...e, ex: keepEx(e.ex) }));
+    for (const k of ["starts", "longPara", "walls", "longSent", "notSpeech", "tagAdverbs", "emDash", "notXbutY", "passive"]) if (Array.isArray(R[k])) R[k] = keepEx(R[k]);
     const fl = R.flesch, ease = fl >= 80 ? "very easy" : fl >= 70 ? "easy" : fl >= 60 ? "plain" : fl >= 50 ? "fairly hard" : "hard";
-    const ex = list => list.map(e => `<div class="ex"><span class="muted small">${esc(e.where)}</span> ${e.text ? esc(e.text) : `<i>${esc(e.find)}</i>`} <button class="btn small quiet" data-go="${esc(e.scene)}" data-find="${esc(e.find || "")}">Show</button></div>`).join("");
+    const ex = list => list.map(e => `<div class="ex"><span class="muted small">${esc(e.where)}</span> ${e.text ? esc(e.text) : `<i>${esc(e.find)}</i>`} <button class="btn small quiet" data-go="${esc(e.scene)}" data-find="${esc(e.find || "")}">Show</button><button class="btn small quiet ign" data-ign="${esc(spotKey(e))}" title="It's deliberate: stop flagging this spot">Ignore</button></div>`).join("");
     const sec = (key, title, count, body, note) => `<details class="csec" data-sec="${key}" ${openSec.includes(key) ? "open" : ""}><summary><b>${title}</b>${count != null ? ` <span class="badge ${count ? "" : "ok"}">${count}</span>` : ""}</summary>${note ? `<p class="small muted">${note}</p>` : ""}${body}</details>`;
-    const rowEx = (label, n, list, extra) => `<details class="crow"><summary><span>${label}</span><span class="muted small">${extra || ""}</span><b>${n}</b></summary>${ex(list)}</details>`;
+    const rowEx = (label, n, list, extra, ig) => `<details class="crow"><summary><span>${label}</span><span class="muted small">${extra || ""}</span><b>${n}</b></summary>${ex(list)}${ig ? `<div class="row end"><button class="btn small quiet" data-igp="${esc(ig)}" title="Deliberate in this book: never flag it here again">Ignore this in the whole book</button></div>` : ""}</details>`;
     const scopeName = checkScope === "book" ? "the whole book" : checkScope === "chapter" ? (E.ch ? E.ch.title : "this chapter") : (E.sc ? E.sc.title : "this scene");
     fv.innerHTML = `<div class="fv-head"><h2>Style check</h2><span class="muted small">On this computer: no AI, no internet</span></div>
       <div class="row chips">${[["scene", "This scene"], ["chapter", "This chapter"], ["book", "Whole book"]].map(([k, l]) => `<button class="btn small ${checkScope === k ? "primary" : "quiet"}" data-scope="${k}">${l}</button>`).join("")}<span class="spacer"></span><button class="btn small quiet" id="rerun">Check again</button></div>
@@ -26,12 +35,12 @@
         <div class="tile"><span>Adverbs</span><b>${R.rates.adverbs.toFixed(1)}</b><em>per 1,000 words, narration</em></div>
         <div class="tile"><span>AI tells</span><b>${R.tellList.reduce((a, t) => a + t.n, 0)}</b><em>in narration</em></div></div>
       ${book.genre ? `<p class="small muted">Using the <b>${esc(book.genre)}</b> genre pack's extra tells and budgets.${pack ? "" : " (No pack file found for it: Settings › Genre packs.)"}</p>` : `<p class="small muted">Give the book a genre (Book tab) and the checker adds that genre pack's tells and budgets.</p>`}
-      ${sec("tells", "AI tells", R.tellList.reduce((a, t) => a + t.n, 0), R.tellList.map(t => rowEx(esc(t.k), t.n, t.ex)).join("") || '<p class="small">None found.</p>', "Stock phrases from Series Forge's list and your genre pack, in narration only. Dialogue is the character's voice.")}
+      ${sec("tells", "AI tells", R.tellList.reduce((a, t) => a + t.n, 0), R.tellList.map(t => rowEx(esc(t.k), t.n, t.ex, "", "tell:" + t.k)).join("") || '<p class="small">None found.</p>', "Stock phrases from Series Forge's list and your genre pack, in narration only. Dialogue is the character's voice.")}
       ${sec("words", "Overused words", R.watchList.filter(w => w.over).length, `<div class="wgrid">${R.watchList.map(w => `<button class="wchip ${w.over ? "over" : ""}" data-word="${esc(w.w)}" title="${w.rate.toFixed(1)} per 1,000 words (watch above ${Checks.WATCH[w.w]})"><b>${esc(w.w)}</b> ${w.n}</button>`).join("")}</div>
         <h4>Most used words</h4><div class="wgrid">${R.top.map(w => `<button class="wchip" data-word="${esc(w.w)}"><b>${esc(w.w)}</b> ${w.n}</button>`).join("")}</div>`, "Highlighted words are over the usual rate for fiction. Click any word to light it up in the open scene.")}
       ${sec("repeat", "Repetition", R.echoList.length + R.repeats.length + R.starts.length, `
-        <h4>Echoes: the same word again within 40 words</h4>${R.echoList.map(e => rowEx(esc(e.w), e.n, e.ex.map(x => ({ ...x, find: e.w })))).join("") || '<p class="small">None.</p>'}
-        <h4>Repeated phrases (five words or more)</h4>${R.repeats.map(r => rowEx("“" + esc(r.k) + "”", r.n, r.where)).join("") || '<p class="small">None.</p>'}
+        <h4>Echoes: the same word again within 40 words</h4>${R.echoList.map(e => rowEx(esc(e.w), e.n, e.ex.map(x => ({ ...x, find: e.w })), "", "echo:" + e.w)).join("") || '<p class="small">None.</p>'}
+        <h4>Repeated phrases (five words or more)</h4>${R.repeats.map(r => rowEx("“" + esc(r.k) + "”", r.n, r.where, "", "repeat:" + r.k)).join("") || '<p class="small">None.</p>'}
         <h4>Three sentences in a row starting the same way</h4>${R.starts.length ? ex(R.starts) : '<p class="small">None.</p>'}`, "Callbacks and catchphrases you meant are fine: these are candidates, not mistakes.")}
       ${sec("pace", "Pacing and readability", R.longPara.length + R.longSent.length, `
         <table class="ctable"><tr><th>Chapter</th><th>Words</th><th>Avg sentence</th><th>Variety</th><th>Avg paragraph</th><th>Dialogue</th></tr>${R.chapterRows.map(r => `<tr><td>${esc(r.ch)}</td><td>${num(r.words)}</td><td>${r.avgSent.toFixed(1)}</td><td title="How much sentence length varies. Low means a flat rhythm.">${r.variety < 5 ? '<span class="bad">' + r.variety.toFixed(1) + "</span>" : r.variety.toFixed(1)}</td><td>${r.avgPara.toFixed(0)} words</td><td>${r.dialoguePct}%</td></tr>`).join("")}</table>
@@ -49,11 +58,15 @@
         ${rowEx("Passive voice (narration)", R.passive.length, R.passive.slice(0, 6), R.rates.passive.toFixed(1) + " per 1,000")}
         <div class="crow plain"><span>Filter words (felt, saw, heard, realized…) in narration</span><b>${R.rates.filter.toFixed(1)} per 1,000</b></div>
         <div class="crow plain"><span>Exclamation marks in narration</span><b>${R.exclaim}</b></div>`)}
+      ${hidden || IG.phrases.length || IG.spots.length ? `<p class="small muted">${IG.phrases.length + IG.spots.length} finding${IG.phrases.length + IG.spots.length === 1 ? "" : "s"} marked deliberate in this book. <a href="#" id="unign">Show them all again</a></p>` : ""}
       ${R.budgetList.length ? sec("budgets", "Budgets from the genre pack", R.budgetList.filter(b => b.over).length, R.budgetList.map(b => `<div class="crow plain ${b.over ? "bad" : ""}"><span>${esc(b.k)}</span><b>${b.n} / ${b.lim}</b></div>`).join("")) : ""}`}`;
     $$("[data-scope]", fv).forEach(b => b.onclick = () => { checkScope = b.dataset.scope; localStorage.setItem("wd-check-scope", checkScope); renderCheck(); });
     $("#rerun", fv).onclick = () => renderCheck();
     $$("details.csec", fv).forEach(d => d.ontoggle = () => { const k = d.dataset.sec; openSec = openSec.filter(x => x !== k); if (d.open) openSec.push(k); localStorage.setItem("wd-check-open", JSON.stringify(openSec)); });
     $$("[data-go]", fv).forEach(b => b.onclick = guard(() => goFind(b.dataset.go, b.dataset.find)));
+    $$("[data-ign]", fv).forEach(b => b.onclick = guard(async () => { IG.spots.push(b.dataset.ign); await Store.saveBook(book); b.closest(".ex").remove(); toast("Won't flag that spot again. Undo at the bottom of the report."); }));
+    $$("[data-igp]", fv).forEach(b => b.onclick = guard(async () => { IG.phrases.push(b.dataset.igp); await Store.saveBook(book); b.closest(".crow").remove(); toast("Won't flag that in this book again."); }));
+    $("#unign", fv) && ($("#unign", fv).onclick = guard(async e => { e.preventDefault(); book.checkIgnore = { phrases: [], spots: [] }; await Store.saveBook(book); renderCheck(); }));
     $$("[data-word]", fv).forEach(b => b.onclick = guard(async () => { forgeTab = null; renderRail(); showForge(); const n = Checks.highlight(editorEl(), [" " + b.dataset.word + " ", " " + b.dataset.word + ".", " " + b.dataset.word + ",", b.dataset.word + " "]); toast(n ? `“${b.dataset.word}” lit up in this scene (${n}). Typing clears it.` : `No “${b.dataset.word}” in this scene.`); }));
   }
 
@@ -106,4 +119,59 @@
       }
       await save(); toast(filled ? `Filled in ${filled} scene${filled === 1 ? "" : "s"}. Days you'd already set were kept.` : "Every scene already has a day."); renderTimeline();
     });
+  }
+
+  // ---------- find and replace, across the scene, the chapter or the book ----------
+  // Sealed versions are never touched: only working scenes. Each changed scene goes into History first.
+  let findState = { q: "", r: "", scope: "book", cs: false, ww: false };
+  async function showFind(prefill) {
+    const book = E.book; if (!book) return; await saveNow();
+    const sel = String(getSelection() || "").trim(); if (prefill || (sel && sel.length < 60 && !sel.includes("\n"))) findState.q = prefill || sel;
+    await modal(`<h2>Find and replace</h2>
+      <form id="ff" class="fields findf"><label class="wide">Find<input id="fq" value="${esc(findState.q)}" autofocus></label>
+        <label class="wide">Replace with<input id="fr" value="${esc(findState.r)}" placeholder="(leave empty to just find)"></label>
+        <div class="row chips">${[["scene", "This scene"], ["chapter", "This chapter"], ["book", "Whole book"]].map(([k, l]) => `<label class="check"><input type="radio" name="fs" value="${k}" ${findState.scope === k ? "checked" : ""}> ${l}</label>`).join("")}
+          <span class="spacer"></span><label class="check"><input type="checkbox" id="fcs" ${findState.cs ? "checked" : ""}> Match case</label><label class="check"><input type="checkbox" id="fww" ${findState.ww ? "checked" : ""}> Whole words</label></div>
+        <div class="row"><button class="btn" type="submit">Find</button><span class="spacer"></span><button class="btn primary" type="button" id="frall" disabled>Replace all</button></div></form>
+      <div id="fres" class="findres"></div><div class="row end"><button class="btn quiet" data-close>Close</button></div>`,
+      { wide: true, mount: (d, close) => {
+        let hits = [];
+        const read = () => { findState = { q: $("#fq", d).value, r: $("#fr", d).value, scope: (d.querySelector("[name=fs]:checked") || {}).value || "book", cs: $("#fcs", d).checked, ww: $("#fww", d).checked }; };
+        const rx = () => { const e = findState.q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return new RegExp(findState.ww ? `(?<![\\p{L}\\p{N}_])${e}(?![\\p{L}\\p{N}_])` : e, "gu" + (findState.cs ? "" : "i")); };
+        const scopeChs = () => findState.scope === "book" ? book.chapters : E.ch ? [E.ch] : [];
+        const run = guard(async () => {
+          read(); const out = $("#fres", d); if (!findState.q) { out.innerHTML = ""; return; }
+          let scs = await scenesOf(book, scopeChs()); if (findState.scope === "scene") scs = scs.filter(x => E.sc && x.id === E.sc.id);
+          const re = rx(); hits = [];
+          for (const sc of scs) { const m = [...sc.md.matchAll(re)]; if (m.length) hits.push({ sc, m }); }
+          const total = hits.reduce((a, h) => a + h.m.length, 0);
+          const snip = (t, i, n) => { const a = Math.max(0, i - 50), b = Math.min(t.length, i + n + 50); return (a ? "…" : "") + esc(t.slice(a, i)) + "<mark>" + esc(t.slice(i, i + n)) + "</mark>" + esc(t.slice(i + n, b)) + (b < t.length ? "…" : ""); };
+          out.innerHTML = total ? `<p class="small"><b>${total}</b> found in ${hits.length} scene${hits.length === 1 ? "" : "s"}.</p>` + hits.map((h, i) => `<div class="fhit"><div class="row"><b>${esc(h.sc.ch)} › ${esc(h.sc.title)}</b><span class="muted small">${h.m.length}</span><span class="spacer"></span><button class="btn small quiet" data-fgo="${i}">Show</button><button class="btn small quiet" data-frep="${i}">Replace here</button></div>
+              ${h.m.slice(0, 4).map(m => `<div class="small fsnip">${snip(h.sc.md, m.index, m[0].length)}</div>`).join("")}${h.m.length > 4 ? `<div class="small muted">…and ${h.m.length - 4} more</div>` : ""}</div>`).join("")
+            : `<p class="muted">Not found in ${findState.scope === "book" ? "the book" : findState.scope === "chapter" ? "this chapter" : "this scene"}.</p>`;
+          $("#frall", d).disabled = !total; $("#frall", d).textContent = total ? `Replace all ${total}` : "Replace all";
+          $$("[data-fgo]", out).forEach(b => b.onclick = guard(async () => { const h = hits[+b.dataset.fgo]; close(); await goFind(h.sc.id, h.m[0][0]); }));
+          $$("[data-frep]", out).forEach(b => b.onclick = guard(async () => { await replaceIn([hits[+b.dataset.frep]]); await run(); }));
+        });
+        const replaceIn = async list => {
+          read(); const re = rx(); let n = 0, skipped = 0;
+          for (const { sc: x } of list) {
+            const hit = Store.find(book, x.id); if (!hit) continue;
+            const cur = E.sc && E.sc.id === x.id && editorEl() ? Editor.htmlToMd(editorEl()) : (await Store.readScene(book, hit.ch, hit.sc)).text;
+            const next = cur.replace(re, () => { n++; return findState.r; }); if (next === cur) continue;
+            await Store.snapshot(book, hit.sc, cur, "before replace");
+            try { await Store.writeScene(book, hit.ch, hit.sc, next); } catch (e) { if (e.conflict) { skipped++; continue; } throw e; }
+            if (E.sc && E.sc.id === x.id) { E.base = next; E.dirty = false; $("#ed") && ($("#ed").innerHTML = Editor.mdToHtml(next)); }
+          }
+          renderBinder(); refreshCounts();
+          toast(`Replaced ${n}.${skipped ? ` ${skipped} scene(s) skipped: they changed outside the Desk.` : ""} Each changed scene's old text is in its History.`, 6000);
+        };
+        $("#ff", d).onsubmit = e => { e.preventDefault(); delete $("#frall", d).dataset.sure; run(); };
+        $("#frall", d).onclick = guard(async () => {
+          read(); const total = hits.reduce((a, h) => a + h.m.length, 0), btn = $("#frall", d);
+          if (!btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = `Sure? Replace ${total} in ${hits.length} scene${hits.length === 1 ? "" : "s"}`; $("#fres", d).insertAdjacentHTML("afterbegin", `<p class="card hint small">Click again to replace every “${esc(findState.q)}” with “${esc(findState.r)}”. Each scene's current text goes into its History first, and sealed versions aren't touched.</p>`); return; }
+          delete btn.dataset.sure; await replaceIn(hits); await run();
+        });
+        if (findState.q) run();
+      } });
   }

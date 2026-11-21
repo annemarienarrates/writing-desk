@@ -20,7 +20,7 @@ async def main():
           const cv=document.createElement('canvas'); cv.width=600; cv.height=900; const g=cv.getContext('2d'); g.fillStyle='#3a2a1a'; g.fillRect(0,0,600,900); const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg')); await Store.setCover(bk,blob);
           await Store.createBook({title:'Brine and Bone',series:'Test Series',seriesNo:'2',penName:'Pen Name One',writer:'Writer One'});}""")
         await pg.goto(U+"?test#/book/The%20Salt%20Road"); await pg.reload(); await pg.wait_for_timeout(1800)
-        await pg.click("#rail [data-ft=build]"); await pg.wait_for_timeout(1500)
+        await pg.click("#moreb"); await pg.click(".moremenu [data-ft=build]"); await pg.wait_for_timeout(1500)
         await pg.fill("[data-mtext=content]","18+. Language. One open-door scene in Chapter 2.")
         await pg.fill("[data-cr=cover]","Test Designer"); await pg.wait_for_timeout(1200)
         await pg.locator("#prevframe").screenshot(path=str(OUT/"build-steel.png"))
