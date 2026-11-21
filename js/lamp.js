@@ -185,7 +185,7 @@
     async seedTest() {
       const td = await this.titlesDir(true);
       if (await readJson(td, "t-lamptest1.json")) return;
-      await writeFile(this.root, "lamp-room.json", JSON.stringify({ narrators: [{ name: "Anne", pace: 9000 }, { name: "Jack", pace: 2000 }] }));
+      await writeFile(this.root, "lamp-room.json", JSON.stringify({ narrators: [{ name: "Writer One", pace: 9000 }, { name: "Writer Two", pace: 2000 }] }));
       await writeFile(td, "t-lamptest1.json", JSON.stringify({ kind: "author", status: "active", name: "Ember Vow", writer: "anne", publisher: "anne", penName: "Pen Name Two", series: "Ash Court", seriesNo: 2, color: "#8c3b55",
         stages: AUTHOR_KEYS.map((k, i) => ({ id: "a-" + k, type: k, owner: "anne", after: i ? ["a-" + AUTHOR_KEYS[i - 1]] : [], done: i < 1, doneDate: null })) }, null, 1));
       await writeFile(td, "t-narr1.json", JSON.stringify({ kind: "narration", status: "active", name: "Someone Else's Audiobook", stages: [] }));

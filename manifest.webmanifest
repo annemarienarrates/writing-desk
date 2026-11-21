@@ -1,7 +1,7 @@
 {
   "name": "The Writing Desk",
   "short_name": "Writing Desk",
-  "description": "Drafting desk for Jack & Anne's books.",
+  "description": "A writing desk for drafting, shaping and publishing books.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

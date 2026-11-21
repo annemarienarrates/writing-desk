@@ -1,6 +1,6 @@
 # The Writing Desk
 
-A private drafting desk for Jack & Anne's books. It's a sibling to [the Lamp Room](https://annemarienarrates.github.io/lamp-room/).
+A private drafting desk for a family of writers. It's a sibling to [the Lamp Room](https://annemarienarrates.github.io/lamp-room/).
 
 Open the app at **https://annemarienarrates.github.io/writing-desk/**. It only works in Google Chrome.
 
@@ -36,7 +36,19 @@ This repository holds only the app. Your books never come here. They live as pla
 - Plain HTML, CSS and JavaScript, served by GitHub Pages. There's no server and no build step.
 - Chrome's folder access (the File System Access API) reads and writes the library folder directly.
 - The Lamp Room's themes are shared, not copied: `index.html` loads `../lamp-room/css/app.css` and `../lamp-room/js/themefx.js`.
+  **Whenever the Lamp Room's CSS changes, open the Desk and look it over** (shelf, book screen, a Forge stage, Settings), in a light and a dark theme.
 - `?test` runs on browser-private storage with a made-up book. `?test&fresh` wipes that storage first.
+
+## Where the code lives
+- `js/store.js` (the library folder), `js/lamp.js` (the Lamp Room link) and one file per tool: `import`, `editor`, `forge`, `dictate`, `checks`, `cast`, `build`, `kit`, `voices`, `help`.
+- `js/desk/` holds the screens, one file each, loaded in order by `index.html` (they share one scope, so order matters and `main.js` goes last): `core` (helpers, dialogs, saving the open scene, routing), `start`, `shelf`, `desk` (the book screen), `forge`, `tools` (Check, Timeline), `series`, `publish` (Build, Kit), `voices`, `cast`, `safety` (help page, History, Seals, genre packs), `settings`, `main`.
+
+## Tests
+`tests/` runs the Desk in a real Chrome against the `?test` library (made-up books only).
+- Needs Python 3, `pip install playwright`, Google Chrome, and the `lamp-room` repo cloned next to this one.
+- `python3 tests/run_all.py` runs everything (about four minutes); `python3 tests/run_all.py t9 t14` runs a few.
+- What they cover: t1–t4 shelf, editor, seals · t7 Lamp Room writing projects · t8 Forge · t9 Check · t10 publishing guides · t11 stats · t12 shelf layout · t13 series · t14 Build and EPUB · t15 Kit · t16–t17 Voices to the Lamp Room · th help · tw renaming a writer.
+- `tests/guide_shots.py` retakes the guide's screenshots and `tests/guide_pdf.py` prints the four PDFs. Run them after any change to the screens.
 
 ## Library layout
 See `NOTES FOR CLAUDE.md`, which the Desk writes into every library.
@@ -45,4 +57,4 @@ See `NOTES FOR CLAUDE.md`, which the Desk writes into every library.
 
 - **?** in the top bar opens the guide inside the Desk (it works before a library is chosen, too). The words live in `js/help.js`, written with Mac keys; Windows computers see Ctrl and File Explorer instead.
 - The PDFs in `guide/` are printed from `guide/src`: `guide.html` (the full guide) and `quick.html` (the one-page quick start). Add `?pc` for the Windows edition. They use the same `js/help.js`, so the page and the PDF never disagree.
-- To reprint after a change: serve the folder that holds both `writing-desk` and `lamp-room` (the fonts come from the Lamp Room), open each page in Chrome, and print to PDF at Letter size with margins **None** and **Background graphics** on. Screenshots in `guide/img` come from the `?test` library, so no real book appears.
+- To reprint after a change: with the test server running (see Tests), run `python3 tests/guide_shots.py` then `python3 tests/guide_pdf.py`. By hand: open each page in Chrome and print to PDF at Letter size with margins **None** and **Background graphics** on. Screenshots in `guide/img` come from the `?test` library, so no real book appears.
