@@ -2,7 +2,7 @@
   "name": "The Writing Desk",
   "short_name": "Writing Desk",
   "description": "A writing desk for drafting, shaping and publishing books.",
-  "id": "./",
+  "id": "/writing-desk/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
