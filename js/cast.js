@@ -1,5 +1,5 @@
 /* The Writing Desk — who and where: people and places, and the scenes they turn up in.
-   No codex entries to write: names are suggested from the bible on the reference shelf and from the manuscript itself,
+   No codex entries to write: names are suggested from the character sheet on the reference shelf and from the manuscript itself,
    and one click keeps them. Counting is automatic. A book keeps its list in book.json as
    cast: [{ name, aliases: [..], kind: "person" | "place" }] */
 (function () {
@@ -8,49 +8,67 @@
   const clean = md => String(md || "").replace(/\[xx\b[^\]]*\]/gi, " ").replace(/\\\*/g, "*").replace(/\*+/g, "");
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-  // names from the bible: "- **Mara Voss**, 29…", "**Teo**:", "### Mara Voss" under a Cast / Places heading, first table column
-  function fromBible(md) {
-    const out = [], seen = new Set(); let kind = null;
-    const add = (n, k) => { n = n.replace(/[*_`]/g, "").replace(/\s*\(.*$/, "").replace(/[,:;.–—-].*$/, "").trim(); if (!n || n.length > 40 || n.split(" ").length > 4 || !/^\p{Lu}/u.test(n) || seen.has(n.toLowerCase())) return; seen.add(n.toLowerCase()); out.push({ name: n, kind: k || "person" }); };
-    for (const line of String(md || "").split("\n")) {
+  // Names come from two places only, so the list stays short:
+  // 1. the character sheet on the reference shelf: its headings (one per character) and, for sheets
+  //    without headings, the bold names that start an entry. Field labels ("Look", "Age and work") repeat
+  //    from one character to the next, so anything that turns up twice is a label, not a name.
+  // 2. the manuscript: names that act like people (someone says, nods, smiles, has an 's) at least twice.
+  const FIELDS = new Set(("age work job look looks appearance domain fear core wants want needs need goal goals arc voice voices tics tic quirks family signature features cover crimes status " +
+    "romance track vulnerability sacrifice contradiction competence masks mask notes note summary overview background backstory history role personality traits strengths weaknesses flaws " +
+    "likes dislikes skills powers abilities class level stats gear relationship relationships secret secrets theme themes symbol symbols motif motifs tags sensory hook friend friends " +
+    "home origin species race height build hair eyes skin outfit style speech dialogue description physical psychology motivation conflict misc other extras main supporting minor " +
+    "secondary primary recurring mentioned others guests cameo cameos ensemble cast characters character people villains villain antagonists antagonist love interests interest heroine hero protagonist side npcs places place locations location settings setting world").split(" "));
+  const nameLike = n => {
+    const w = n.split(/\s+/); if (!n || n.length > 40 || w.length > 4 || /\d|[?!:;]/.test(n)) return false;
+    if (!/^\p{Lu}/u.test(n)) return false;
+    if (w.every(x => FIELDS.has(x.toLowerCase().replace(/[’'].*$/, "")) || /^(and|or|the|of|a|an|to|in|with|also|per)$/i.test(x))) return false;
+    if (w[0] === "The" && w.length > 1 && /^\p{Lu}/u.test(w[1])) return true; // "The Copperline boss", "The Winter Witch"
+    return w.every((x, i) => /^\p{Lu}/u.test(x) || /^(the|of|de|du|da|del|van|von|der|la|le|al|bin|ibn|y)$/i.test(x) && i > 0);
+  };
+  const tidy = n => n.replace(/[*_`#]/g, "").replace(/\s*\(.*$/, "").replace(/\s+[–—-]\s+.*$/, "").replace(/[,:;.]+.*$/, "").replace(/\s+/g, " ").trim();
+  function fromSheet(md) {
+    const lines = String(md || "").split("\n"), out = [], seen = new Set(), labelCount = {};
+    let kind = "person";
+    // bold labels that repeat are field names
+    for (const line of lines) { const b = line.match(/^\s*(?:[-*+]|\d+\.)?\s*\*\*([^*]{2,40})\*\*/) || line.match(/^#{1,6}\s+(.*)$/); if (b) { const k = tidy(b[1]).toLowerCase(); labelCount[k] = (labelCount[k] || 0) + 1; } }
+    const add = (raw, how) => { const n = tidy(raw); const k = n.toLowerCase(); if (!nameLike(n) || seen.has(k) || (labelCount[k] || 0) > 1) return; seen.add(k); out.push({ name: n, kind, how }); };
+    const heads = lines.filter(l => /^#{1,6}\s+/.test(l));
+    for (const line of lines) {
       const h = line.match(/^#{1,6}\s+(.*)$/);
       if (h) {
         const t = h[1].toLowerCase();
-        if (/\b(cast|characters?|people|love interests?|family|crew|party|villains?|antagonists?|npcs?)\b/.test(t)) { kind = "person"; continue; }
-        if (/\b(places?|locations?|settings?|world|cities|towns|map|geography|realms?)\b/.test(t)) { kind = "place"; continue; }
-        if (kind && /^#{3,6}/.test(line)) { add(h[1], kind); continue; }
-        kind = null; continue;
+        if (/\b(places?|locations?|settings?|cities|towns|map|geography|realms?)\b/.test(t)) { kind = "place"; continue; }
+        if (/\b(cast|characters?|people|love interests?|family|crew|party|villains?|antagonists?|npcs?|heroine|hero)\b/.test(t)) { kind = "person"; continue; }
+        add(h[1], "heading"); continue;
       }
-      const b = line.match(/^\s*(?:[-*+]|\d+\.)?\s*\*\*([^*]{2,40})\*\*/); if (b) { add(b[1], kind); continue; }
-      const tr = line.match(/^\s*\|\s*([^|]+?)\s*\|/); if (tr && kind && !/^(name|character|place|-+)$/i.test(tr[1])) add(tr[1], kind);
+      if (heads.length < 2) { const b = line.match(/^\s*(?:[-*+]|\d+\.)?\s*\*\*([^*]{2,40})\*\*\s*(?:[,:–—-]|\(|$)/); if (b) add(b[1], "bold"); }
     }
     return out;
   }
-  // names from the manuscript: capitalised words mid-sentence, three times or more
+  // names from the manuscript that behave like people
+  const ACTS = "said|says|asked|asks|replied|whispered|muttered|shouted|called|laughed|smiled|grinned|nodded|shrugged|sighed|frowned|looked|glanced|stared|turned|leaned|stepped|walked|ran|sat|stood|reached|took|pulled|pushed|wrote|knew|thought|felt|wanted|said,|snapped|hissed|growled|murmured|added|answered|told|kissed|touched|grabbed|watched|waited|was|had|did|could|would|didn't|wasn't|hadn't";
   function fromText(texts) {
-    const counts = {}, starts = {};
+    const hits = {};
     for (const md of texts) {
       const t = clean(md);
-      for (const m of t.matchAll(/(?<=[a-z,;:'’”"—–-]\s+|[a-z][’']s\s+)(\p{Lu}[\p{Ll}’']+(?:\s+\p{Lu}[\p{Ll}]+)?)/gu)) { const n = m[1].replace(/[’']s$/, ""); if (COMMON.has(n.split(" ")[0])) continue; counts[n] = (counts[n] || 0) + 1; }
-      for (const m of t.matchAll(/(?:^|[.!?]\s+|[“"])(\p{Lu}[\p{Ll}]+)/gmu)) starts[m[1]] = (starts[m[1]] || 0) + 1;
+      const bump = n => { n = n.replace(/[’']s$/, ""); if (COMMON.has(n.split(" ")[0]) || FIELDS.has(n.toLowerCase())) return; hits[n] = (hits[n] || 0) + 1; };
+      for (const m of t.matchAll(new RegExp(`(\\p{Lu}[\\p{Ll}’']+(?:\\s\\p{Lu}[\\p{Ll}]+)?)\\s+(?:${ACTS})\\b`, "gu"))) bump(m[1]);
+      for (const m of t.matchAll(/\b(?:said|asked|replied|whispered|muttered|told|called|answered)\s+(\p{Lu}[\p{Ll}’']+)/gu)) bump(m[1]);
+      for (const m of t.matchAll(/(\p{Lu}[\p{Ll}]+)[’']s\s+(?:face|eyes|hand|hands|voice|mouth|smile|hair|arm|arms|shoulder|jaw|gaze|lips|head|mother|father|sister|brother|mom|dad|room|car|phone)\b/gu)) bump(m[1]);
     }
-    // after "at / in / to / from / near / through" more often than not → a place
-    const prep = {};
-    for (const md of texts) for (const m of clean(md).matchAll(/\b(?:at|in|to|from|near|through|across|outside|inside|toward|towards|into)\s+(?:the\s+)?(\p{Lu}[\p{Ll}’']+(?:\s+\p{Lu}[\p{Ll}]+)?)/gu)) prep[m[1]] = (prep[m[1]] || 0) + 1;
-    return Object.entries(counts).filter(([n, c]) => c >= 3).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([name, n]) => ({ name, n, kind: (prep[name] || 0) * 2 >= n ? "place" : "person" }));
+    return Object.entries(hits).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([name, n]) => ({ name, n, kind: "person" }));
   }
-  function suggest(bibleMd, texts, existing) {
+  function suggest(sheetMd, texts, existing) {
     const have = new Set((existing || []).flatMap(c => [c.name, ...(c.aliases || [])]).map(s => s.toLowerCase()));
     const out = [], seen = new Set();
-    for (const c of fromBible(bibleMd).concat(fromText(texts))) {
+    for (const c of fromSheet(sheetMd).map(c => ({ ...c, from: "sheet" })).concat(fromText(texts).map(c => ({ ...c, from: "manuscript" })))) {
       const k = c.name.toLowerCase(); if (have.has(k) || seen.has(k)) continue;
       // "Mara" when "Mara Voss" is already suggested → an alias, not a second person
-      const full = out.find(o => o.name.split(" ")[0].toLowerCase() === k || o.name.split(" ").slice(-1)[0].toLowerCase() === k);
-      if (full) { full.aliases = full.aliases || []; if (!full.aliases.includes(c.name)) full.aliases.push(c.name); seen.add(k); continue; }
-      seen.add(k); out.push({ name: c.name, kind: c.kind, aliases: [], from: c.n ? "manuscript" : "bible" });
+      const full = out.find(o => o.kind === "person" && (o.name.split(" ")[0].toLowerCase() === k || o.name.split(" ").slice(-1)[0].toLowerCase() === k));
+      if (full) { if (!full.aliases.includes(c.name)) full.aliases.push(c.name); seen.add(k); continue; }
+      seen.add(k); out.push({ name: c.name, kind: c.kind, aliases: [], from: c.from });
     }
-    // first names of full names count as aliases automatically
-    for (const o of out) { const p = o.name.split(" "); if (p.length > 1 && o.kind === "person" && !o.aliases.includes(p[0])) o.aliases.push(p[0]); }
+    for (const o of out) { const p = o.name.split(" "); if (p.length > 1 && o.kind === "person" && p[0] !== "The" && !o.aliases.includes(p[0])) o.aliases.push(p[0]); }
     return out;
   }
   // counts per scene: { sceneId: { name: n } }
@@ -60,7 +78,7 @@
     for (const s of scenes) { const t = clean(s.md), r = res[s.id] = {}; for (const { c, re } of res2) { const n = (t.match(re) || []).length; if (n) r[c.name] = n; } }
     return res;
   }
-  window.Cast = { suggest, count, fromBible, fromText };
+  window.Cast = { suggest, count, fromSheet, fromText };
 
   // ---------- continuity: eyes, hair and ages that don't agree ----------
   const NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };

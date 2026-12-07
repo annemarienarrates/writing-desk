@@ -100,7 +100,7 @@
     { id: "cast", icon: "👥", title: "Cast, timeline and continuity",
       lead: "No codex entries to fill in. The Desk reads your bible and your pages and keeps track for you.",
       items: [
-        ["👥 Cast", "Built from your story bible on the Reference shelf and the names in your text. Shows who appears in which scene, and how often."],
+        ["👥 Cast", "Names come from your character sheet on the Reference shelf (one per character heading; pick which file at Characters come from) and from names in the manuscript that act like people. Keep the ones you want; Start the list over clears it. Then it shows who appears in which chapter, and how often."],
         ["Continuity", "Flags a character whose eyes, hair or age change between scenes. You decide which one is right."],
         ["🕰 Timeline", "One line per scene with its day. Fill in days from the text reads “the next morning”, “three days later” and weekdays for you; correct anything it got wrong."],
         ["Series page", "Click a series plaque. Every book in order, who's in which, where each one stands, and Start Book N for the next one (it carries the cast across)."]
