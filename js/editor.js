@@ -31,7 +31,8 @@
       if (tag === "BR") { out += "\n"; continue; }
       if (n.classList && n.classList.contains("love") && /^\[xx\b[^\]]*\]$/i.test(n.textContent.trim())) { out += n.textContent.replace(/\u00a0/g, " "); continue; }
       const fw = n.style && n.style.fontWeight, fs = n.style && n.style.fontStyle;
-      const b = !st.b && (tag === "B" || tag === "STRONG" || fw === "bold" || +fw >= 600);
+      const notBold = fw === "normal" || (+fw && +fw < 600); // Google Docs wraps every paste in <b style="font-weight:normal">
+      const b = !st.b && !notBold && (tag === "B" || tag === "STRONG" || fw === "bold" || +fw >= 600);
       const i = !st.i && (tag === "I" || tag === "EM" || fs === "italic");
       let inner = inlineMd(n, { b: st.b || b, i: st.i || i });
       if ((b || i) && inner.trim()) {
@@ -49,6 +50,7 @@
       if (n.nodeType !== 1) return;
       if (n.classList.contains("brk")) { paras.push("* * *"); return; }
       if (/^(DIV|SECTION|BLOCKQUOTE|UL|OL)$/.test(n.tagName) && [...n.children].some(c => /^(P|DIV|LI)$/.test(c.tagName))) { n.childNodes.forEach(block); return; }
+      if (BREAK.test(n.textContent.replace(/\u00a0/g, " "))) { paras.push("* * *"); return; } // *** typed on its own line: a scene break
       const t = inlineMd(n, { b: false, i: false }).replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").replace(/^\n+|\n+$/g, "");
       if (t.trim()) paras.push(BREAK.test(t) ? "* * *" : t.trim());
     };
@@ -56,13 +58,28 @@
     return paras.length ? paras.join("\n\n") + "\n" : "";
   }
 
-  // paste as plain paragraphs (keeps the page clean whatever it came from)
+  // Paste keeps italics and bold, and nothing else (fonts, colours and sizes are dropped).
+  // From Word, Google Docs or a web page the clipboard carries formatting; from a plain-text source (a Claude chat
+  // copied as Markdown, a .md or .txt file) *this* and **this** are read as italics and bold.
   function onPaste(e) {
     e.preventDefault();
-    const t = (e.clipboardData || window.clipboardData).getData("text/plain");
-    const parts = t.replace(/\r\n?/g, "\n").split(/\n[ \t]*\n+|\n/);
-    if (parts.length < 2) { document.execCommand("insertText", false, t); return; }
-    document.execCommand("insertHTML", false, parts.map(p => "<p>" + (html(p) || "<br>") + "</p>").join(""));
+    const cd = e.clipboardData || window.clipboardData, h = cd.getData("text/html"), t = cd.getData("text/plain");
+    let md;
+    if (h && /<(i|em|b|strong|p|span|div|br)\b/i.test(h)) {
+      const box = document.createElement("div");
+      box.innerHTML = h.replace(/<!--[\s\S]*?-->/g, "").replace(/<(style|script|meta|title|head)[\s\S]*?<\/\1>/gi, "");
+      // Word marks italics in a stylesheet class rather than a tag sometimes; inline styles are kept by Chrome, so read those
+      md = htmlToMd(box);
+    } else md = String(t || "").replace(/\r\n?/g, "\n").split(/\n[ \t]*\n+|\n/).map(x => x.trim()).filter(Boolean).join("\n\n");
+    if (!md.trim()) return;
+    const paras = md.trim().split(/\n[ \t]*\n+/);
+    if (paras.length === 1 && !BREAK.test(paras[0])) document.execCommand("insertHTML", false, inline(paras[0]));
+    else document.execCommand("insertHTML", false, mdToHtml(md));
+  }
+
+  // asterisks that were pasted as text before pasting understood them (\*word\* in the file) back into real italics and bold
+  function unescapeStars(md) {
+    return String(md).replace(/\\\*\\\*([^*\n\\]+?)\\\*\\\*/g, "**$1**").replace(/\\\*([^*\n\\]+?)\\\*/g, "*$1*");
   }
 
   // a simple line-by-line comparison for "Compare" (paragraphs, not characters: it's prose)
@@ -81,5 +98,5 @@
     for (const s of ed.querySelectorAll(".love")) if (!/^\[xx\b[^\]]*\]$/i.test(s.textContent.trim())) s.replaceWith(...s.childNodes);
   }
 
-  window.Editor = { tidy, mdToHtml, htmlToMd, onPaste, diff, inline };
+  window.Editor = { tidy, mdToHtml, htmlToMd, onPaste, diff, inline, unescapeStars };
 })();

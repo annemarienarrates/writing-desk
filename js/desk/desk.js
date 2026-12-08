@@ -181,9 +181,18 @@
       box.innerHTML = `<form id="bookf">${bookFields(book, true)}<button class="btn small primary">Save details</button></form>
         <h3>Cover</h3><div class="row"><label class="btn small file-btn">${book.cover ? "Replace cover…" : "Add a cover…"}<input type="file" id="covf" accept="image/*" hidden></label></div>
         <h3>Manuscript</h3><a class="btn small" href="#/import/${encodeURIComponent(book.folder)}">Import a manuscript into this book…</a>
+        <p class="small muted" style="margin-top:8px">Text pasted before the Desk understood *asterisk italics* shows the stars instead of italics. <button class="btn small quiet" id="fixstars">Turn *stars* into italics…</button></p>
         <h3>Lamp Room</h3>${book.lampTitle ? `<p class="small">Linked to its writing project in the Lamp Room. Title, series, pen name and cover changes here go there too. <a href="${Lamp.url()}" target="lamp-room">Open the Lamp Room ↗</a></p>` : Lamp.state === "ready" ? `<button class="btn small" id="tolamp">Add to the writer's projects in the Lamp Room</button>` : `<p class="small muted">Connect the Lamp Room library in <a href="#/settings">Settings</a> to link this book.</p>`}
         <h3>Files</h3><p class="small muted">This book's folder in your library: <code>Books/${esc(book.folder)}</code>. Each scene is a plain <code>.md</code> file; <code>CONTENTS.md</code> lists them in order.</p>`;
       const f = $("#bookf"); wirePen(f);
+      $("#fixstars").onclick = guard(async () => {
+        await saveNow(); const scs = await scenesOf(book); const todo = scs.filter(x => Editor.unescapeStars(x.md) !== x.md);
+        if (!todo.length) { toast("No stray asterisks found. Italics are all italics."); return; }
+        if (!(await confirmBox(`Turn the starred words in ${todo.length} scene${todo.length === 1 ? "" : "s"} into italics (and **double stars** into bold)? Each scene's current text goes into its History first.`, "Turn them into italics"))) return;
+        for (const x of todo) { const h = Store.find(book, x.id); if (!h) continue; const next = Editor.unescapeStars(x.md); await Store.snapshot(book, h.sc, x.md, "before fixing stars"); await Store.writeScene(book, h.ch, h.sc, next, true, true);
+          if (E.sc && E.sc.id === x.id) { E.base = next; E.dirty = false; $("#ed") && ($("#ed").innerHTML = Editor.mdToHtml(next)); } }
+        toast(`Done: ${todo.length} scene${todo.length === 1 ? "" : "s"} fixed.`);
+      });
       f.onsubmit = guard(async e => { e.preventDefault(); const info = formInfo(f); if (!info.title) return; await Store.updateBook(book, info); $(".bk-title span").textContent = book.title;
         if (book.lampTitle && Lamp.state === "ready") await Lamp.updateTitle(book.lampTitle, book).catch(err => toast("Saved here, but the Lamp Room couldn't be updated: " + err.message));
         renderStats(); toast("Saved."); });

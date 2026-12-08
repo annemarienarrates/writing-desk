@@ -53,7 +53,7 @@ The Format, Publish and Market guides (`js/forge.js`) and the Kit's limits (`js/
 `tests/` runs the Desk in a real Chrome against the `?test` library (made-up books only).
 - Needs Python 3, `pip install playwright`, Google Chrome, and the `lamp-room` repo cloned next to this one. `run_all.py` serves the parent folder on port 8800 itself; for the guide scripts, run `python3 -m http.server 8800` in the parent folder first.
 - `python3 tests/run_all.py` runs everything (about four minutes); `python3 tests/run_all.py t9 t14` runs a few.
-- What they cover: t1–t4 shelf, editor, seals · t7 Lamp Room writing projects · t8 Forge · t9 Check · t10 publishing guides · t11 stats · t12 shelf layout · t13 series · t14 Build and EPUB · t15 Kit · t16–t17 Voices to the Lamp Room · th help · tw renaming a writer · t18 the November cleanup (slim header, focus, find and replace, ignoring a finding, scene status and beats, Trash restore, lighter guidance, Continue) · t19 the Lamp Room keeping a stage or pace the Desk just wrote.
+- What they cover: t1–t4 shelf, editor, seals · t7 Lamp Room writing projects · t8 Forge · t9 Check · t10 publishing guides · t11 stats · t12 shelf layout · t13 series · t14 Build and EPUB · t15 Kit · t16–t17 Voices to the Lamp Room · th help · tw renaming a writer · t18 the November cleanup (slim header, focus, find and replace, ignoring a finding, scene status and beats, Trash restore, lighter guidance, Continue) · t19 the Lamp Room keeping a stage or pace the Desk just wrote · t20 pasting italics and bold (Markdown, Google Docs, Word) and fixing old literal stars.
 - `tests/guide_shots.py` retakes the guide's screenshots and `tests/guide_pdf.py` prints the four PDFs. Run them after any change to the screens.
 
 ## Library layout

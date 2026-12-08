@@ -53,7 +53,7 @@
         ["🔎 Find", "⌘F finds a word or phrase in this scene, this chapter or the whole book, and can replace it everywhere (renaming a character, say). Every scene it changes keeps its old text in History."],
         ["⛶ Focus", "Just the page, full screen. ⌘⇧↩ or the Focus button; Esc comes back."],
         ["Book page or Plain", "Book page looks like a printed page; Plain is a calm, wide writing box. Switch with the button above the page."],
-        ["Formatting", "⌘B bold, ⌘I italic. Type * * * on its own line for a scene break. Pasting from Word or Google Docs keeps italics and drops the clutter."],
+        ["Formatting", "⌘B bold, ⌘I italic. Type *** (or * * *) on its own line for a scene break inside a scene; it shows as a centred * * * and exports as one. Pasting keeps italics and bold, from Word, Google Docs or a web page, and *stars* in text copied from Claude become real italics. Fonts and colours are dropped. Older scenes that still show *stars*: Book tab ▸ Turn *stars* into italics."],
         ["Love scenes", "Type [xx] (or [xx — the barn]) where a love scene will go. It's tinted on the page, counted with a ♥ and listed under Beats so none get forgotten."],
         ["Side panel", "Beats: this chapter's outline, then this scene's status and its own beats. In scene: who's in it. Reference: your bible and codex copies. Book: details, cover, import. Hide it with Hide panel."],
         ["Dictation", "Click 🎙 Dictate and talk. Say “comma”, “period”, “question mark”, “new paragraph”, “scene break”. Say “stop dictating” or click again to stop."]
